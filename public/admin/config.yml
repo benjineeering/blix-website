@@ -97,7 +97,7 @@ singletons:
         i18n: duplicate
         required: false
         summary: "{{fields.date | date('DD.MM.YYYY')}} · {{fields.note}}"
-        hint: 'Sick days, holidays or special hours. They show in a banner at the top of the site (from 2 weeks before), under the opening hours and in the “Open now / Closed” badge. Past ones disappear by themselves — delete them whenever you like.'
+        hint: 'Bavarian public holidays (Munich) are closed automatically. Add sick days, longer breaks, or special hours here (including if you decide to open on a public holiday). They show in a banner at the top of the site (from 2 weeks before), under the opening hours and in the “Open now / Closed” badge. Past ones disappear by themselves — delete them whenever you like.'
         fields:
           - { name: date, label: Date, widget: datetime, type: date, hint: 'The day (or the first day).' }
           - { name: end_date, label: Last day, widget: datetime, type: date, required: false, hint: 'Only if it covers several days, e.g. a holiday.' }

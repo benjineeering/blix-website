@@ -36,7 +36,7 @@ Built with [Astro](https://astro.build), hosted on GitHub Pages, edited with [Sv
 
 **Good to know**
 
-- **Sick day or holiday?** Add an *Exception to opening hours* (date, or first + last day; *Closed all day*, or switch that off and enter special hours; optional note). It appears in a yellow banner at the top of the site from two weeks before, under the opening hours, and the "Open now / Closed" badge takes it into account. Past exceptions disappear on their own.
+- **Sick day, holiday or special hours?** Bavarian public holidays (Munich) are closed automatically. For sick days, longer breaks, or if you decide to open on a public holiday, add an *Exception to opening hours* (date, or first + last day; *Closed all day*, or switch that off and enter special hours; optional note). Upcoming changes appear in a yellow banner at the top of the site from two weeks before, under the opening hours, and the "Open now / Closed" badge takes them into account. Past exceptions disappear on their own.
 - **Events** sort themselves: upcoming events show under *Coming up*, finished ones move to the archive automatically (the site rebuilds every night). The ticket button disappears once an event is over.
 - Leave **Starts at** empty for all-day things like deadlines. Leave **Location** empty if it's at blix.
 - Tick **Draft** to save something without showing it on the website yet.

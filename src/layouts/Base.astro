@@ -50,7 +50,7 @@ const jsonLd = {
     addressCountry: site.address.country,
   },
   openingHours: site.hours.map((h) => `${h.days.map((d) => dayCodes[d]).join(',')} ${h.open}-${h.close}`),
-  specialOpeningHoursSpecification: upcomingExceptions(site.hours_exceptions, lang).map((ex) => ({
+  specialOpeningHoursSpecification: upcomingExceptions(site.hours_exceptions, lang, { holidayWithinDays: 365 }).map((ex) => ({
     '@type': 'OpeningHoursSpecification',
     validFrom: ex.start,
     validThrough: ex.end,

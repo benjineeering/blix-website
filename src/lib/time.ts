@@ -1,6 +1,7 @@
 import type { CollectionEntry } from 'astro:content';
 import site from '../data/site.json';
 import type { Lang } from '../i18n/config';
+import { bavarianHolidaysBetween } from './holidays';
 
 export const TIME_ZONE = 'Europe/Berlin';
 
@@ -164,17 +165,28 @@ export function addDays(date: string, days: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+const weekdayKey = (date: string) => DAY_KEYS[new Date(`${date}T12:00:00Z`).getUTCDay()];
+const regularOpenDays = () => new Set((site.hours as Hours[]).flatMap((h) => h.days));
+
 /**
  * Exceptions that haven't ended yet, sorted by date, with display labels.
- * `withinDays` limits them to those starting in the next N days.
+ * Bavarian public holidays (Munich) falling on regular opening days are closed
+ * by default unless covered by a manual exception.
+ * `withinDays` limits all exceptions to those starting in the next N days.
+ * `holidayWithinDays` limits automatic public holidays (default: 30 days).
  */
 export function upcomingExceptions(
   exceptions: unknown,
   lang: Lang,
-  { today = todayInMunich(), withinDays }: { today?: string; withinDays?: number } = {},
+  {
+    today = todayInMunich(),
+    withinDays,
+    includeHolidays = true,
+    holidayWithinDays = 30,
+  }: { today?: string; withinDays?: number; includeHolidays?: boolean; holidayWithinDays?: number } = {},
 ) {
   const list = (Array.isArray(exceptions) ? exceptions : []) as HoursException[];
-  return list
+  const manual = list
     .map((ex) => {
       const start = isoDay(ex.date);
       const end = isoDay(ex.end_date) || start;
@@ -185,7 +197,26 @@ export function upcomingExceptions(
           : formatDate(start, { lang, year: false });
       return { start, end, closed: !special, special, note: ex.note?.trim() || undefined, dates };
     })
-    .filter((ex) => ex.start && ex.end >= today && (withinDays === undefined || ex.start <= addDays(today, withinDays)))
+    .filter((ex) => ex.start && ex.end >= today);
+
+  const holidayHorizon = withinDays !== undefined ? Math.min(withinDays, holidayWithinDays) : holidayWithinDays;
+  const openDays = regularOpenDays();
+  const holidays = includeHolidays
+    ? bavarianHolidaysBetween(today, addDays(today, holidayHorizon))
+        .filter((h) => openDays.has(weekdayKey(h.date)))
+        .filter((h) => !manual.some((m) => m.start <= h.date && h.date <= m.end))
+        .map((h) => ({
+          start: h.date,
+          end: h.date,
+          closed: true,
+          special: undefined,
+          note: h.name[lang],
+          dates: formatDate(h.date, { lang, year: false }),
+        }))
+    : [];
+
+  return [...manual, ...holidays]
+    .filter((ex) => withinDays === undefined || ex.start <= addDays(today, withinDays))
     .sort((a, b) => a.start.localeCompare(b.start));
 }
 

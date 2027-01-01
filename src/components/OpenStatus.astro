@@ -21,7 +21,7 @@ const strings = {
   closed: t('status.closed'),
   days: shortDayNames(lang),
 };
-const exceptions = upcomingExceptions(site.hours_exceptions, lang).map(({ start, end, special }) => ({ start, end, ...special }));
+const exceptions = upcomingExceptions(site.hours_exceptions, lang, { includeHolidays: false }).map(({ start, end, special }) => ({ start, end, ...special }));
 ---
 
 <p
@@ -37,6 +37,8 @@ const exceptions = upcomingExceptions(site.hours_exceptions, lang).map(({ start,
 </p>
 
 <script>
+  import { bavarianHolidayOn } from '../lib/holidays';
+
   const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
   type Hours = { days: string[]; open: string; close: string };
   /** A closed day/range, or special hours when open + close are set. */
@@ -65,10 +67,11 @@ const exceptions = upcomingExceptions(site.hours_exceptions, lang).map(({ start,
   };
   const weekday = (date: string) => DAYS[new Date(`${date}T12:00:00Z`).getUTCDay()];
 
-  /** Opening times on a given date: an exception wins over the weekly hours. */
+  /** Opening times on a given date: manual exceptions win; otherwise Bavarian public holidays are closed by default. */
   function hoursOn(date: string, hours: Hours[], exceptions: Exception[]) {
     const ex = exceptions.find((e) => e.start <= date && date <= e.end);
     if (ex) return ex.open && ex.close ? [{ open: ex.open, close: ex.close }] : [];
+    if (bavarianHolidayOn(date)) return [];
     return hours.filter((h) => h.days.includes(weekday(date)));
   }
 
